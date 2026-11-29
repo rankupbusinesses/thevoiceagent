@@ -1,0 +1,11 @@
+{
+  "name": "ai-dm-setter-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "scenarios": "node scripts/scenarios.mjs",
+    "render-prompt": "node scripts/render-prompt.mjs",
+    "deploy": "npx wrangler@3 deploy"
+  }
+}

@@ -1,0 +1,14 @@
+name = "ai-dm-setter"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+
+# Create with: npx wrangler@3 kv namespace create HISTORY  -> paste the id below
+[[kv_namespaces]]
+binding = "HISTORY"
+id = "REPLACE_WITH_KV_ID"
+
+# Secrets (never commit): npx wrangler@3 secret put GEMINI_API_KEY
+#                         npx wrangler@3 secret put SETTER_SECRET

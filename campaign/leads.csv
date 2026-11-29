@@ -1,0 +1,2 @@
+handle,name,followers,email,has_setter,avg_comments,transformation_posts,program_price,opener_notes,channel_main_or_backup,dm_date,email_date,fu1,fu2,fu3,fu4,fu5,status,next_action,notes
+@example_coach,Example Coach,24000,example@coach.com,unknown,85,yes,unknown,"posted client who lost 18kg in 16 wks, 140 comments asking how",main,,,,,,,,lead,send opener,delete this row

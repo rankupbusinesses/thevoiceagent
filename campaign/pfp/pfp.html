@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Gmail PFP</title>
+<style>
+  html, body { margin: 0; background: #000; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="pfp" width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur id="blur" stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0b1a07"/>
+      <stop offset="100%" stop-color="#000"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+
+  <!-- Chat bubble (kept inside the centre circle so Gmail's round crop doesn't cut it) -->
+  <g id="bubble" filter="url(#glow)">
+    <path d="M70 70 h116 a22 22 0 0 1 22 22 v52 a22 22 0 0 1 -22 22 h-62 l-26 22 v-22 h-28 a22 22 0 0 1 -22 -22 v-52 a22 22 0 0 1 22 -22 z"
+          fill="none" stroke="#39FF14" stroke-width="7" stroke-linejoin="round"/>
+    <g id="dots" fill="#39FF14">
+      <circle id="d1" cx="102" cy="118" r="9"/>
+      <circle id="d2" cx="128" cy="118" r="9"/>
+      <circle id="d3" cx="154" cy="118" r="9"/>
+    </g>
+  </g>
+
+  <!-- Calendar check that replaces the dots -->
+  <g id="cal" filter="url(#glow)">
+    <rect x="98" y="92" width="60" height="54" rx="8" fill="none" stroke="#39FF14" stroke-width="5"/>
+    <line x1="98" y1="106" x2="158" y2="106" stroke="#39FF14" stroke-width="5"/>
+    <line x1="112" y1="85" x2="112" y2="97" stroke="#39FF14" stroke-width="5" stroke-linecap="round"/>
+    <line x1="144" y1="85" x2="144" y2="97" stroke="#39FF14" stroke-width="5" stroke-linecap="round"/>
+    <path id="tick" d="M113 126 l10 10 l20 -20" fill="none" stroke="#39FF14" stroke-width="6"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="44" stroke-dashoffset="0"/>
+  </g>
+</svg>
+<script>
+  // drawFrame(t) with t in [0,1). Frame 0 = finished calendar check, so the still frame works on its own.
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+  window.drawFrame = (t) => {
+    // 0.00-0.30 hold check | 0.30-0.40 check -> dots | 0.40-0.78 typing | 0.78-0.88 dots -> check draws | 0.88-1 hold
+    const toDots = ease(seg(t, 0.30, 0.40));
+    const toCheck = ease(seg(t, 0.78, 0.88));
+    const dotsOpacity = toDots * (1 - toCheck);
+    const calOpacity = 1 - dotsOpacity;
+
+    $("dots").setAttribute("opacity", dotsOpacity.toFixed(3));
+    $("cal").setAttribute("opacity", calOpacity.toFixed(3));
+
+    // Typing dots bounce one after another
+    ["d1", "d2", "d3"].forEach((id, i) => {
+      const phase = (t - 0.40) / 0.19 - i * 0.18;
+      const lift = t > 0.40 && t < 0.80 ? Math.max(0, Math.sin(phase * Math.PI * 2)) * 9 : 0;
+      $(id).setAttribute("cy", (118 - lift).toFixed(2));
+    });
+
+    // Tick redraws each time the check comes back
+    const draw = t >= 0.78 ? toCheck : (t < 0.30 ? 1 : 1 - toDots);
+    $("tick").setAttribute("stroke-dashoffset", (44 * (1 - draw)).toFixed(2));
+
+    // Subtle glow pulse when the check lands
+    const pulse = Math.exp(-Math.pow((t - 0.9) / 0.05, 2));
+    $("blur").setAttribute("stdDeviation", (4 + pulse * 4).toFixed(2));
+    const s = 1 + pulse * 0.04;
+    $("cal").setAttribute("transform", `translate(128 118) scale(${s.toFixed(4)}) translate(-128 -118)`);
+  };
+  window.drawFrame(0);
+</script>
+</body>
+</html>
