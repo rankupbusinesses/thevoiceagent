@@ -6,6 +6,7 @@
     "test": "node --test test/*.test.js",
     "scenarios": "node scripts/scenarios.mjs",
     "render-prompt": "node scripts/render-prompt.mjs",
-    "deploy": "npx wrangler@3 deploy"
+    "deploy": "npx wrangler@3 deploy",
+    "bundle": "npx -y esbuild@0.24.0 src/index.js --bundle --format=esm --outfile=dist/worker.js"
   }
 }
